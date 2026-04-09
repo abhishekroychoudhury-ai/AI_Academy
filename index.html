@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DreamStreet Academy — Securities Operations Training</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0f1117;--surface:#181b24;--surface2:#1e2130;--border:#2a2e3d;
+  --gold:#f0a500;--gold-dim:#f0a50022;--text:#e8eaf0;--muted:#7a7f96;
+  --green:#22c55e;--red:#ef4444;--blue:#3b82f6;--blue-dim:#3b82f620;
+  --radius:10px;--font:'DM Sans',sans-serif;--mono:'DM Mono',monospace;
+}
+html,body{height:100%;font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;}
+#app{display:flex;flex-direction:column;height:100vh;overflow:hidden;}
+
+/* TOP NAV */
+#topnav{display:flex;align-items:center;padding:0 24px;height:56px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;gap:8px;}
+.brand{display:flex;align-items:center;gap:10px;margin-right:20px;}
+.brand-icon{width:32px;height:32px;background:var(--gold);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#000;}
+.brand-name{font-size:15px;font-weight:600;color:var(--text);letter-spacing:0.02em;}
+.brand-tag{font-size:10px;color:var(--muted);font-family:var(--mono);}
+.nav-tabs{display:flex;gap:2px;}
+.ntab{padding:7px 16px;border-radius:7px;font-size:13px;cursor:pointer;color:var(--muted);border:none;background:transparent;font-family:var(--font);transition:all 0.15s;font-weight:400;}
+.ntab:hover{color:var(--text);background:var(--surface2);}
+.ntab.active{color:var(--gold);background:var(--gold-dim);font-weight:500;}
+.nav-right{display:flex;align-items:center;gap:10px;margin-left:auto;}
+#uname-inp{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:5px 10px;font-size:12px;font-family:var(--mono);color:var(--text);outline:none;width:130px;}
+#uname-inp:focus{border-color:var(--gold);}
+
+/* MAIN */
+#main{flex:1;overflow:hidden;display:flex;flex-direction:column;}
+.screen{display:none;flex:1;overflow-y:auto;padding:24px;}
+.screen.active{display:flex;flex-direction:column;}
+.section-label{font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;}
+
+/* HOME */
+.home-hero{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px 28px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;}
+.hero-left h1{font-size:20px;font-weight:600;margin-bottom:6px;}
+.hero-left p{font-size:13px;color:var(--muted);line-height:1.6;}
+.hero-badge{background:var(--gold-dim);border:1px solid var(--gold);border-radius:20px;padding:7px 16px;font-size:11px;font-weight:500;color:var(--gold);font-family:var(--mono);white-space:nowrap;}
+.modules-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:24px;}
+.mod-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;cursor:pointer;transition:all 0.15s;position:relative;overflow:hidden;}
+.mod-card:hover{border-color:var(--gold);background:var(--surface2);transform:translateY(-1px);}
+.mod-icon{font-size:22px;margin-bottom:10px;}
+.mod-title{font-size:13px;font-weight:500;margin-bottom:5px;}
+.mod-desc{font-size:11px;color:var(--muted);line-height:1.5;}
+.mod-arrow{position:absolute;top:14px;right:14px;font-size:14px;color:var(--gold);opacity:0;transition:opacity 0.15s;}
+.mod-card:hover .mod-arrow{opacity:1;}
+.mod-tag{display:inline-block;margin-top:10px;font-size:9px;font-family:var(--mono);padding:2px 8px;border-radius:20px;font-weight:500;}
+.tag-core{background:#3b82f620;color:#3b82f6;}
+.tag-ops{background:#f0a50020;color:#f0a500;}
+.tag-adv{background:#ef444420;color:#ef4444;}
+.stats-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;}
+.stat-val{font-size:24px;font-weight:600;font-family:var(--mono);color:var(--text);}
+.stat-label{font-size:11px;color:var(--muted);margin-top:3px;}
+
+/* QUIZ */
+.quiz-intro{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:28px;margin-bottom:16px;text-align:center;}
+.quiz-intro h2{font-size:18px;font-weight:600;margin-bottom:8px;}
+.quiz-intro p{font-size:13px;color:var(--muted);margin-bottom:20px;line-height:1.6;}
+.quiz-options{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:20px;}
+.qopt-btn{padding:7px 16px;border-radius:20px;font-size:12px;color:var(--muted);cursor:pointer;border:1px solid var(--border);background:var(--surface2);font-family:var(--font);transition:all 0.15s;}
+.qopt-btn.sel{background:var(--gold-dim);color:var(--gold);border-color:var(--gold);}
+.qopt-btn:hover{color:var(--text);}
+.btn-start{background:var(--gold);color:#000;border:none;border-radius:8px;padding:12px 32px;font-size:14px;font-weight:600;font-family:var(--font);cursor:pointer;transition:opacity 0.15s;}
+.btn-start:hover{opacity:0.9;}
+.btn-start:disabled{opacity:0.4;cursor:default;}
+#quiz-progress-bar{height:3px;background:var(--border);border-radius:2px;margin-bottom:20px;overflow:hidden;}
+#quiz-progress-fill{height:100%;background:var(--gold);border-radius:2px;transition:width 0.4s;}
+.qcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;margin-bottom:12px;animation:fadeIn 0.2s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+.q-num{font-size:10px;font-family:var(--mono);color:var(--muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.1em;}
+.q-text{font-size:15px;font-weight:500;margin-bottom:16px;line-height:1.6;}
+.q-opts{display:flex;flex-direction:column;gap:8px;}
+.q-opt{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:9px;cursor:pointer;font-size:13px;transition:all 0.15s;line-height:1.5;}
+.q-opt:hover:not(.disabled){border-color:var(--gold);background:#f0a50010;}
+.q-opt.correct{border-color:var(--green);background:#22c55e15;color:var(--green);}
+.q-opt.wrong{border-color:var(--red);background:#ef444415;color:var(--red);}
+.q-opt.disabled{cursor:default;}
+.opt-letter{width:24px;height:24px;border-radius:6px;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;font-family:var(--mono);flex-shrink:0;}
+.q-explanation{margin-top:12px;padding:10px 13px;background:var(--bg);border-radius:8px;font-size:12px;color:var(--muted);border-left:3px solid var(--gold);line-height:1.6;display:none;}
+.q-explanation.show{display:block;}
+.quiz-score{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:32px;text-align:center;margin-top:12px;animation:fadeIn 0.3s ease;}
+.score-big{font-size:56px;font-weight:700;font-family:var(--mono);color:var(--gold);}
+.score-sub{font-size:13px;color:var(--muted);margin-top:4px;}
+.score-msg{font-size:15px;color:var(--text);margin-top:12px;font-weight:500;}
+.score-breakdown{display:flex;gap:16px;justify-content:center;margin-top:16px;}
+.score-stat{text-align:center;}
+.score-stat .n{font-size:22px;font-weight:600;font-family:var(--mono);}
+.score-stat .l{font-size:11px;color:var(--muted);}
+.btn-retry{background:transparent;border:1px solid var(--border);border-radius:8px;padding:10px 24px;font-size:13px;font-family:var(--font);color:var(--muted);cursor:pointer;margin-top:20px;transition:all 0.15s;}
+.btn-retry:hover{border-color:var(--gold);color:var(--gold);}
+
+/* SOP LIBRARY */
+.sop-search{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:11px 16px;font-size:13px;font-family:var(--font);color:var(--text);outline:none;margin-bottom:16px;transition:border-color 0.15s;}
+.sop-search:focus{border-color:var(--gold);}
+.sop-cats{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px;}
+.scat{padding:6px 14px;border-radius:20px;font-size:11px;cursor:pointer;background:var(--surface2);border:1px solid var(--border);color:var(--muted);transition:all 0.15s;}
+.scat:hover{color:var(--text);}
+.scat.active{background:var(--gold-dim);border-color:var(--gold);color:var(--gold);}
+.sop-list{display:flex;flex-direction:column;gap:9px;}
+.sop-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:border-color 0.15s;}
+.sop-item:hover{border-color:var(--gold);}
+.sop-item-head{padding:14px 18px;cursor:pointer;display:flex;align-items:center;gap:10px;}
+.sop-item-title{font-size:13px;font-weight:500;flex:1;}
+.sop-cat-tag{font-size:9px;font-family:var(--mono);padding:2px 8px;border-radius:20px;font-weight:500;background:var(--gold-dim);color:var(--gold);flex-shrink:0;}
+.sop-chevron{font-size:12px;color:var(--muted);transition:transform 0.2s;flex-shrink:0;}
+.sop-item.open .sop-chevron{transform:rotate(180deg);}
+.sop-item-body{display:none;padding:0 18px 16px;border-top:1px solid var(--border);}
+.sop-item.open .sop-item-body{display:block;padding-top:14px;}
+.sop-step{display:flex;gap:10px;margin-bottom:10px;}
+.sop-step-num{width:22px;height:22px;border-radius:6px;background:var(--gold-dim);color:var(--gold);font-size:10px;font-weight:600;font-family:var(--mono);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.sop-step-text{font-size:12px;color:var(--muted);line-height:1.65;flex:1;}
+.complete-btn{margin-top:12px;background:transparent;border:1px solid var(--border);border-radius:7px;padding:7px 16px;font-size:12px;font-family:var(--font);color:var(--muted);cursor:pointer;transition:all 0.15s;}
+.complete-btn:hover{border-color:var(--green);color:var(--green);}
+.complete-badge{display:inline-flex;align-items:center;gap:5px;margin-top:12px;font-size:11px;color:var(--green);font-family:var(--mono);}
+
+/* ADMIN */
+.admin-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin-bottom:14px;}
+.admin-card h3{font-size:13px;font-weight:600;margin-bottom:6px;color:var(--text);}
+.admin-card p{font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.65;}
+.admin-ta{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:12px;font-size:11px;font-family:var(--mono);color:var(--text);resize:vertical;outline:none;line-height:1.65;display:block;}
+.admin-ta:focus{border-color:var(--gold);}
+.btn-row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+.btn-gold{background:var(--gold);color:#000;border:none;border-radius:7px;padding:9px 18px;font-size:12px;font-weight:600;font-family:var(--font);cursor:pointer;transition:opacity 0.15s;}
+.btn-gold:hover{opacity:0.9;}
+.btn-ghost{background:transparent;border:1px solid var(--border);border-radius:7px;padding:9px 14px;font-size:12px;font-family:var(--font);color:var(--muted);cursor:pointer;transition:all 0.15s;}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold);}
+.btn-danger{background:transparent;border:1px solid #ef444440;border-radius:7px;padding:9px 14px;font-size:12px;font-family:var(--font);color:#ef4444;cursor:pointer;transition:all 0.15s;}
+.btn-danger:hover{background:#ef444415;}
+.admin-notice{font-size:11px;margin-top:8px;display:none;font-family:var(--mono);padding:6px 10px;border-radius:6px;}
+.admin-notice.ok{color:var(--green);background:#22c55e15;}
+.admin-notice.err{color:var(--red);background:#ef444415;}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;}
+.info-box{background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:12px 14px;}
+.info-box .ib-label{font-size:9px;font-family:var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:5px;}
+.info-box .ib-text{font-size:12px;color:var(--text);line-height:1.5;}
+.empty-state{text-align:center;padding:50px 20px;color:var(--muted);font-size:13px;line-height:1.9;}
+.empty-state span{display:block;font-size:32px;margin-bottom:12px;}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topnav">
+    <div class="brand">
+      <div class="brand-icon">DS</div>
+      <div>
+        <div class="brand-name">DreamStreet Academy</div>
+        <div class="brand-tag">Securities Operations Training Platform</div>
+      </div>
+    </div>
+    <div class="nav-tabs">
+      <button class="ntab active" id="ntab-home" onclick="nav('home')">🏠 Home</button>
+      <button class="ntab" id="ntab-quiz" onclick="nav('quiz')">🎯 Quiz</button>
+      <button class="ntab" id="ntab-sops" onclick="nav('sops')">📋 SOP Library</button>
+      <button class="ntab" id="ntab-admin" onclick="nav('admin')">⚙️ Admin</button>
+    </div>
+    <div class="nav-right">
+      <span style="font-size:11px;color:var(--muted);">Learner:</span>
+      <input id="uname-inp" type="text" value="" placeholder="Enter your name">
+    </div>
+  </div>
+
+  <div id="main">
+
+    <!-- HOME -->
+    <div class="screen active" id="screen-home">
+      <div class="home-hero">
+        <div class="hero-left">
+          <h1>Welcome, <span id="hero-name" style="color:var(--gold)">Team Member</span> 👋</h1>
+          <p>DreamStreet Securities & Back Office Operations — structured learning for the whole team.<br>Take a quiz, browse SOPs, or mark your progress.</p>
+        </div>
+        <div class="hero-badge">DST BACK OFFICE v1.0</div>
+      </div>
+
+      <div class="section-label">Learning modules</div>
+      <div class="modules-grid">
+        <div class="mod-card" onclick="nav('quiz')">
+          <div class="mod-icon">🎯</div>
+          <div class="mod-title">Knowledge Quiz</div>
+          <div class="mod-desc">Test yourself on settlement, billing, KYC, reconciliation, and more. Choose a topic and track your score.</div>
+          <span class="mod-tag tag-ops">Test yourself</span>
+          <div class="mod-arrow">→</div>
+        </div>
+        <div class="mod-card" onclick="nav('sops')">
+          <div class="mod-icon">📋</div>
+          <div class="mod-title">SOP Library</div>
+          <div class="mod-desc">Browse all loaded SOPs. Search by keyword, filter by category, and mark each SOP as completed.</div>
+          <span class="mod-tag tag-core">Reference</span>
+          <div class="mod-arrow">→</div>
+        </div>
+        <div class="mod-card" onclick="nav('admin')">
+          <div class="mod-icon">⚙️</div>
+          <div class="mod-title">Admin — Add SOPs</div>
+          <div class="mod-desc">Paste your team's SOPs and knowledge base to power the quiz and SOP library.</div>
+          <span class="mod-tag tag-adv">Setup</span>
+          <div class="mod-arrow">→</div>
+        </div>
+      </div>
+
+      <div class="section-label">Your progress</div>
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-val" id="stat-quizzes">0</div>
+          <div class="stat-label">Quizzes completed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="stat-score">—</div>
+          <div class="stat-label">Best quiz score</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="stat-completed">0</div>
+          <div class="stat-label">SOPs completed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="stat-sops">0</div>
+          <div class="stat-label">SOPs loaded</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div class="screen" id="screen-quiz">
+      <div id="quiz-intro-panel">
+        <div class="quiz-intro">
+          <div style="font-size:40px;margin-bottom:12px;">🎯</div>
+          <h2>Knowledge Check</h2>
+          <p>Test your understanding of DST securities operations.<br>Choose a topic to focus your quiz, or test across all areas.</p>
+          <div class="quiz-options">
+            <button class="qopt-btn sel" onclick="setTopic(this,'all')">All topics</button>
+            <button class="qopt-btn" onclick="setTopic(this,'settlement')">Settlement & Pay-in/out</button>
+            <button class="qopt-btn" onclick="setTopic(this,'billing')">Billing & Trade Files</button>
+            <button class="qopt-btn" onclick="setTopic(this,'kyc')">KYC & Onboarding</button>
+            <button class="qopt-btn" onclick="setTopic(this,'reconciliation')">Reconciliation</button>
+            <button class="qopt-btn" onclick="setTopic(this,'margin')">Margins & Risk</button>
+            <button class="qopt-btn" onclick="setTopic(this,'dp')">DP Ops</button>
+          </div>
+          <button class="btn-start" id="quiz-start-btn" onclick="startQuiz()">Start quiz →</button>
+        </div>
+        <div id="quiz-history-panel"></div>
+      </div>
+
+      <div id="quiz-active-panel" style="display:none;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <span class="section-label" id="quiz-topic-label" style="margin-bottom:0;">Quiz</span>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span style="font-size:12px;color:var(--green);font-family:var(--mono);" id="quiz-score-live">✓ 0</span>
+            <span style="font-size:12px;color:var(--muted);font-family:var(--mono);" id="quiz-counter">0 / 5</span>
+          </div>
+        </div>
+        <div id="quiz-progress-bar"><div id="quiz-progress-fill" style="width:0%"></div></div>
+        <div id="quiz-questions-wrap"></div>
+        <div id="quiz-result-panel" style="display:none;"></div>
+      </div>
+    </div>
+
+    <!-- SOPS -->
+    <div class="screen" id="screen-sops">
+      <input class="sop-search" id="sop-search" placeholder="Search SOPs, processes, topics..." oninput="filterSOPs()">
+      <div class="sop-cats" id="sop-cats-wrap"></div>
+      <div class="sop-list" id="sop-list-wrap"></div>
+    </div>
+
+    <!-- ADMIN -->
+    <div class="screen" id="screen-admin">
+      <div class="admin-card">
+        <h3>Knowledge base — paste your SOPs here</h3>
+        <p>Add your team's SOPs and processes. Each entry powers both the SOP Library and the Quiz engine.<br>
+        Recommended format: <code style="font-family:var(--mono);font-size:11px;background:var(--bg);padding:1px 6px;border-radius:4px;">TITLE: My SOP | CONTENT: Step 1: Do this. Step 2: Do that.</code><br>
+        One SOP per line. Or paste any free-form text and it will still be searchable.</p>
+        <textarea class="admin-ta" id="kb-ta" rows="14" placeholder="TITLE: New Hire Onboarding | CONTENT: Step 1: Complete HR paperwork on Day 1. Step 2: Collect laptop from IT. Step 3: Join Slack channels. Step 4: Complete security training. Step 5: Shadow a senior team member.
+
+TITLE: Escalation Process | CONTENT: Step 1: Try to resolve within 24 hours. Step 2: Tag team lead in standup. Step 3: Post in #escalations for urgent issues. Step 4: Management decides next steps.
+
+TITLE: Billing File Priority | CONTENT: Step 1: Import Scrip file first. Step 2: Import Trade files. Step 3: Import Bhav Copy. Step 4: Run bill processing. Step 5: Import remaining files — Settlement Master, Stamp Duty, STT, Obligation, Margin.
+
+Paste as many SOPs as needed..."></textarea>
+        <div class="btn-row">
+          <button class="btn-gold" onclick="saveKB()">💾 Save knowledge base</button>
+          <button class="btn-ghost" onclick="loadSample()">Load DST sample data</button>
+          <button class="btn-danger" onclick="clearKB()">Clear all</button>
+        </div>
+        <div id="admin-notice" class="admin-notice"></div>
+      </div>
+
+      <div class="admin-card">
+        <h3>Export &amp; share</h3>
+        <p>Download this tool as a standalone HTML file to share with your team. The file works offline — no internet needed. Anyone can open it in a browser.</p>
+        <div class="btn-row">
+          <button class="btn-gold" onclick="exportTool()">⬇ Download tool with my SOPs</button>
+        </div>
+      </div>
+
+      <div class="admin-card">
+        <h3>Platform info</h3>
+        <div class="info-grid">
+          <div class="info-box">
+            <div class="ib-label">Quiz engine</div>
+            <div class="ib-text">30 built-in DST questions across 6 topics. All work offline — no AI needed.</div>
+          </div>
+          <div class="info-box">
+            <div class="ib-label">SOP library</div>
+            <div class="ib-text">Powered by your knowledge base. Searchable, categorised, completable.</div>
+          </div>
+          <div class="info-box">
+            <div class="ib-label">Progress tracking</div>
+            <div class="ib-text">Quiz scores and SOP completions saved in browser localStorage per learner.</div>
+          </div>
+          <div class="info-box">
+            <div class="ib-label">Hosting</div>
+            <div class="ib-text">Single HTML file. Open locally, or host free on Netlify / GitHub Pages for a team URL.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────
+var kb = '', sops = [], completions = {}, quizHistory = [];
+var quizTopic = 'all', currentFilter = 'All';
+var qSet = [], qAnswered = 0, qCorrect = 0;
+var stats = { quizzes: 0, bestScore: 0 };
+
+// ─── ALL QUESTIONS ────────────────────────────────────────
+var ALL_QUESTIONS = {
+  settlement: [
+    { q: 'In India\'s equity market, what is the current settlement cycle?', opts: ['T+0', 'T+1', 'T+2', 'T+3'], ans: 1, exp: 'India moved to T+1 settlement for equities, meaning settlement happens the next working day after the trade.' },
+    { q: 'What does CUSPA stand for and when are stocks routed there?', opts: ['Client Unpaid Securities Payout Account — when client has a credit balance', 'Client Unpaid Securities Payout Account — when client has a debit balance', 'Clearing Union Settlement Processing Account — on all payouts', 'Client Unsettled Securities Pool Account — on every T+1'], ans: 1, exp: 'CUSPA is the Client Unpaid Securities Payout Account. Stocks go here when the client has a debit balance — they are released only after the client clears dues.' },
+    { q: 'In the settlement cycle, which always happens first?', opts: ['Pay-out, then pay-in', 'Pay-in, then pay-out', 'Both happen simultaneously', 'Pay-out, then reconciliation, then pay-in'], ans: 1, exp: 'Pay-in always happens before pay-out. Brokers must deliver funds/securities to the clearing corporation first; pay-out is released only after successful pay-in.' },
+    { q: 'What triggers an auction in securities settlement?', opts: ['Client requests an auction', 'Broker fails to deliver securities on settlement day (short delivery)', 'Market prices rise above circuit limit', 'Exchange conducts daily auctions for all trades'], ans: 1, exp: 'Auction is triggered when a seller fails to deliver securities (short delivery). The exchange buys from the market and debits the penalty to the defaulting broker/client.' },
+    { q: 'What is Early Pay-In (EPI) and what benefit does it provide?', opts: ['Paying client funds before trading hours', 'Delivering securities before the scheduled pay-in deadline — reduces margin requirement', 'Early payment of brokerage', 'Pre-market settlement for intraday trades'], ans: 1, exp: 'EPI means delivering securities ahead of the pay-in deadline. This reduces the margin blocked against that position, benefiting the broker.' },
+    { q: 'What does DPO (Delivery Pay-Out) mean?', opts: ['Daily Processing Operations at EOD', 'Securities credited to buying broker\'s pool account by the clearing corporation after pay-in', 'Direct Payout to client without broker involvement', 'Depository Processing Order for demat transactions'], ans: 1, exp: 'DPO is when the clearing corporation releases purchased securities to the buyer\'s broker pool account after the seller has completed pay-in.' },
+    { q: 'When a client has a credit balance (positive ledger), how is their payout delivered?', opts: ['Routed to CUSPA first', 'Direct payout — credited straight to client\'s demat account', 'Held for 24 hours for verification', 'Returned to exchange for re-processing'], ans: 1, exp: 'A credit balance means the client is eligible for direct payout — shares are credited directly to their demat account through the broker.' }
+  ],
+  billing: [
+    { q: 'In the post-market billing process, which 3 files must be imported FIRST before settlement ops can start?', opts: ['Settlement Master, Stamp Duty, STT', 'Obligation file, Margin file, VAR/Haircut', 'Scrip file, Trade file, Bhav Copy', 'MG13, Trade file, Settlement Master'], ans: 2, exp: 'Scrip file, Trade file, and Bhav Copy are the priority 3. Once these are processed, settlement ops can begin their pay-in/pay-out work.' },
+    { q: 'What is the DreamStreet brokerage charge for a stock trading below ₹10?', opts: ['₹2 minimum or 0.01% of trade value', '₹20 flat per transaction', 'Flat 25 paise (₹0.25) per trade', '0.1% of trade value flat'], ans: 2, exp: 'For penny stocks (price below ₹10), DreamStreet charges a flat 25 paise per trade.' },
+    { q: 'GST at 18% is applied on which components of a trade bill?', opts: ['STT and Stamp Duty only', 'Brokerage, exchange charges, and clearing charges — NOT on STT or Stamp Duty', 'All charges including STT and Stamp Duty', 'Only on brokerage, nothing else'], ans: 1, exp: 'GST applies to brokerage, exchange transaction charges, and clearing charges. STT and Stamp Duty are statutory taxes and GST is NOT charged on them.' },
+    { q: 'What is MG13 in the context of billing?', opts: ['Monthly GST report filed every 13th', 'Final authoritative margin file from the exchange capturing EOD client margin position', 'Manual general ledger entry number 13', 'A reconciliation file for DP operations'], ans: 1, exp: 'MG13 is the final margin file from the exchange. It is the authoritative snapshot of client margin positions at end of day, used for compliance and reporting.' },
+    { q: 'Stamp Duty is applied on which side of a trade?', opts: ['Sell side only', 'Buy side only', 'Both buy and sell sides equally', 'Neither — it is collected separately by the government'], ans: 1, exp: 'Stamp Duty is applied on the buy side only, collected by the exchange and remitted to the State Government.' },
+    { q: 'An unsigned ECN (Electronic Contract Note) is treated as:', opts: ['A valid contract note with a minor technical issue', 'Not issued at all — a serious SEBI violation', 'Valid if sent within 48 hours', 'Only a compliance risk, not legally significant'], ans: 1, exp: 'An unsigned ECN has no legal validity. SEBI mandates digitally signed contract notes dispatched within 24 hours. An unsigned ECN is treated as if it was never sent.' },
+    { q: 'The Settlement Master file is imported how frequently?', opts: ['Daily before market opens', 'Once a month (usually on the 31st for the following month)', 'Weekly every Monday', 'Only when there is a settlement change'], ans: 1, exp: 'The Settlement Master is imported once a month, usually on the 31st, to define all valid settlement numbers for the upcoming month.' }
+  ],
+  kyc: [
+    { q: 'What are the 3 outputs when a KYC record is submitted to a KRA?', opts: ['Approved, Rejected, Expired', 'Verified, On-Hold, Rejected', 'Active, Pending, Closed', 'Validated, Under-Review, Blocked'], ans: 1, exp: 'KRA returns 3 possible statuses: Verified (proceed), On-Hold (fix and re-push), or Rejected (ops/compliance review and re-push).' },
+    { q: 'What does CKYC stand for and what is its purpose?', opts: ['Central KYC — a registry that stores KYC records, allowing one-time verification across intermediaries', 'Customer KYC — the standard KYC process done at each broker', 'Certified KYC — an advanced verification for HNI clients', 'Compliance KYC — mandated by exchange for F&O traders'], ans: 0, exp: 'CKYC is the Central KYC Registry. It stores verified KYC records centrally so a client does not need to redo KYC with every intermediary.' },
+    { q: 'What is a UCC and who creates it?', opts: ['Unique Client Code — created by the client themselves during onboarding', 'Unique Client Code — created by the broker and registered with the exchange (max 10 characters)', 'Universal Clearing Code — created by the clearing corporation', 'User Control Code — created by the depository'], ans: 1, exp: 'UCC is the Unique Client Code, alphanumeric, max 10 characters. The broker creates it and registers it with the exchange.' },
+    { q: 'eKYC in India is based on which identity system?', opts: ['PAN card verification only', 'Aadhaar-based electronic verification', 'Passport-based digital verification', 'Voter ID card verification'], ans: 1, exp: 'eKYC uses Aadhaar-based electronic verification for identity and address confirmation.' },
+    { q: 'In the KYC → DP → UCC onboarding flow, what must happen before a UCC can be created?', opts: ['Only KYC needs to be verified', 'Both KRA verification AND DP account creation must be successful', 'UCC can be created independently at any time', 'Only DP account creation is needed'], ans: 1, exp: 'UCC creation requires both KRA-verified KYC AND successful DP account creation. All three must pass for the client to be fully activated.' },
+    { q: 'What is ASBA in the context of IPO applications?', opts: ['An Aadhaar-based system for securities borrowing', 'Applications Supported by Blocked Amount — funds are blocked in client\'s bank, not debited until allotment', 'Automated Securities Bidding Application', 'Annual Settlement of Brokerage Accounts'], ans: 1, exp: 'ASBA blocks funds in the client\'s own bank account during IPO application. The funds are debited only upon allotment confirmation — not before.' },
+    { q: 'What is a Demat ID and how many digits is it?', opts: ['8-digit code assigned by the exchange', '16-digit number: 8-digit DP ID + 8-digit BO ID', '10-digit UCC registered with the depository', '12-digit ISIN equivalent for client accounts'], ans: 1, exp: 'A Demat ID is 16 digits: the first 8 are the DP ID and the next 8 are the BO (Beneficiary Owner) ID, maintained by NSDL or CDSL.' }
+  ],
+  reconciliation: [
+    { q: 'What is the one-line difference between Obligation and Reconciliation?', opts: ['They are the same process done at different times', 'Obligation defines the liability; reconciliation verifies its correctness', 'Reconciliation defines the liability; obligation verifies it', 'Obligation is for funds; reconciliation is for securities only'], ans: 1, exp: 'Obligation is what you owe or are owed (forward-looking, binding). Reconciliation verifies that your records match the source of truth (control activity).' },
+    { q: 'SOH + COD = full EOD reconciliation backbone. What does COD track?', opts: ['Close of Day reporting to the exchange', 'Change of Data — what increased or decreased in holdings from the previous day', 'Certificate of Delivery from the clearing corporation', 'Client Order Data from the OMS'], ans: 1, exp: 'COD (Change of Data) is a delta file showing what changed in client holdings — pledge/unpledge movements, settlement movements, corporate actions.' },
+    { q: 'Which reconciliation type checks exchange trade files against OMS and back office records?', opts: ['Fund-Level Reconciliation', 'DP-Level Reconciliation', 'Trade-Level Reconciliation', 'Billing-Level Reconciliation'], ans: 2, exp: 'Trade-Level Reconciliation matches exchange trade files against OMS and back office to ensure no missing, duplicate, or incorrect trades.' },
+    { q: 'What does the SOT (Statement of Transactions) file from the depository tell you?', opts: ['A summary of all client holdings at end of day', 'All demat-level movements — debits, credits, pledges, pay-in/out — for the day', 'A list of all trades executed on the exchange', 'Outstanding margin obligations for the settlement cycle'], ans: 1, exp: 'SOT is the daily transaction file from NSDL/CDSL showing every movement in client demat accounts — credits, debits, pledges, unpledges, corporate actions.' },
+    { q: 'Fund-Level Reconciliation compares what?', opts: ['Client demat holdings vs depository records', 'Client ledger balances vs bank statements vs clearing bank', 'Trade files vs back office records', 'Contract notes vs brokerage ledger'], ans: 1, exp: 'Fund-Level Reconciliation matches client ledger balances, bank uploads, and pay-in/pay-out movements to ensure funds are accurate and complete.' },
+    { q: 'What is the Golden Rule of EOD reconciliation at DreamStreet?', opts: ['Reconcile monthly to save time', 'Any unresolved break at EOD flows into the next trading day — EOD is the final control gate', 'Reconciliation is optional if trades are below ₹10 lakh', 'Only settlement ops team does EOD reconciliation'], ans: 1, exp: 'EOD reconciliation is the final control gate. Any unresolved break carries forward into the next day, risking regulatory exceptions and settlement failures.' },
+    { q: 'DP-Level Reconciliation checks which specific items?', opts: ['Exchange trade files vs back office obligation', 'Demat holdings vs BO system records, pledge/unpledge status, EPI confirmations, corporate action adjustments', 'Client ledger vs bank statement', 'Brokerage charged vs exchange files'], ans: 1, exp: 'DP-Level Reconciliation matches client demat holdings against the BO system, and validates pledge/unpledge status, EPI confirmations, and corporate action adjustments.' }
+  ],
+  margin: [
+    { q: 'What is the formula for a client\'s trading limit?', opts: ['Funds + Collateral + Margins', 'Funds − Collateral − Margins blocked', 'Funds + Collateral − Margins blocked', 'Funds × Collateral ÷ Margin requirement'], ans: 2, exp: 'Limit = Funds + Collateral − Margins blocked. This represents the actual buying/selling power available to the client at any given moment.' },
+    { q: 'What does VAR margin protect against?', opts: ['Fraud and unauthorized trades', 'Normal expected market volatility risk', 'Settlement failures due to late pay-in', 'Regulatory non-compliance penalties'], ans: 1, exp: 'VAR (Value at Risk) margin covers the risk of normal market price movements, calculated based on historical volatility of each security.' },
+    { q: 'What is a haircut in margin / collateral context?', opts: ['A fee charged by the broker for pledging shares', 'A percentage reduction applied to the collateral value to determine usable margin', 'The cost of processing a margin call', 'Exchange transaction charges deducted from margin'], ans: 1, exp: 'Haircut is the discount applied to collateral value to account for price risk. E.g., ₹1,00,000 in shares with a 20% haircut gives ₹80,000 usable margin.' },
+    { q: 'ELM margin is collected for what purpose?', opts: ['To fund the exchange investor protection fund', 'Extreme Loss Margin — to buffer against tail-risk / extreme unexpected volatility events', 'For settlement guarantee fund contributions', 'For daily MTM adjustments only'], ans: 1, exp: 'ELM (Extreme Loss Margin) covers unexpected and extreme price movement scenarios that go beyond normal VAR estimates.' },
+    { q: 'What happens when a client\'s intraday position (MIS) is not squared off before market close?', opts: ['It automatically converts to a delivery position', 'The broker auto-squares it off at a predefined time — Auto Square Off', 'The trade is cancelled and funds refunded', 'The position is carried to the next trading day at market price'], ans: 1, exp: 'MIS (Margin Intraday Square-off) positions are automatically squared off by the system at a predefined time if the client has not closed them manually.' },
+    { q: 'SPAN margin is used primarily in which market segment?', opts: ['Cash equity delivery trades', 'Futures & Options (F&O) derivatives', 'IPO applications', 'Currency deposits and withdrawals'], ans: 1, exp: 'SPAN (Standard Portfolio Analysis of Risk) is a scenario-based margin system used for F&O positions to estimate worst-case portfolio loss.' },
+    { q: 'What is the key difference between Compliance and RMS in one line?', opts: ['Compliance manages risk; RMS manages regulations', 'Compliance sets the guardrails and rulebook; RMS enforces them in real time', 'Both do the same job but in different shifts', 'RMS sets limits; Compliance reports them to SEBI'], ans: 1, exp: 'Compliance interprets regulations and sets policies. RMS implements controls, enforces margins and limits, and operates as the live risk firewall during market hours.' }
+  ],
+  dp: [
+    { q: 'India\'s two depositories are:', opts: ['NSE and BSE', 'NSDL and CDSL', 'NCL and ICCL', 'KRA and CAMS'], ans: 1, exp: 'NSDL (National Securities Depository Limited) and CDSL (Central Depository Services Limited) are India\'s two depositories that hold securities in electronic form.' },
+    { q: 'Who actually maintains a client\'s demat account — the broker or the depository?', opts: ['The broker maintains it with exchange oversight', 'The depository (NSDL or CDSL) — the DP (broker) only acts as an agent', 'The client holds it independently', 'The clearing corporation maintains demat accounts'], ans: 1, exp: 'The demat account belongs to and is maintained by NSDL or CDSL. The Depository Participant (DP/broker) is just the intermediary agent.' },
+    { q: 'What does DDPI stand for and what replaced it?', opts: ['Demat Debit and Pledge Instruction — it replaced the broader Power of Attorney (PoA)', 'Direct Debit Processing Instruction — it replaced ASBA', 'Depository Data Processing Interface — it replaced manual DIS slips', 'Digital Demat Processing Initiative — it replaced eKYC'], ans: 0, exp: 'DDPI (Demat Debit and Pledge Instruction) is a restricted SEBI-approved authorization that replaced the broader Power of Attorney, allowing only debit and pledge actions.' },
+    { q: 'What does ACA (Automatic Corporate Actions) file update in DP operations?', opts: ['Client KYC details that changed during the day', 'System-processed corporate action impacts on client holdings — bonus, splits, mergers', 'Account closure and transmission instructions', 'Auction results and close-out credits'], ans: 1, exp: 'ACA captures automatic corporate action impacts like bonus shares, stock splits, mergers, and rights entitlements that are auto-processed in client demat accounts.' },
+    { q: 'A demat account freeze restricts which type of transaction?', opts: ['Only credit (incoming) transactions', 'Only debit (outgoing/sell) transactions, or both, depending on the type of freeze', 'Only IPO allotments and corporate actions', 'Only intraday trades, not delivery'], ans: 1, exp: 'Freezes can be debit-only (block sells/transfers while allowing credits) or full (block all transactions). Debit freeze ≠ credit freeze.' },
+    { q: 'BOD (Beginning of Day) for DP Ops is mandatory because:', opts: ['It is recommended but optional for small brokers', 'Skipping it locks depository settlement modules and causes data mismatch with NSDL/CDSL', 'It is only required when corporate actions are pending', 'It helps in marketing and client reporting only'], ans: 1, exp: 'BOD is mandatory under SEBI and depository regulations. Skipping it locks DP settlement modules, causes reconciliation mismatches, and invites regulatory penalties.' },
+    { q: 'What is rematerialisation (RRF) in DP operations?', opts: ['Converting physical share certificates into electronic form', 'Converting electronic holdings back into physical share certificates', 'Refreshing the RMS with updated holding data', 'Recalculating margin on pledged shares'], ans: 1, exp: 'Rematerialisation (RRF) is the reverse of dematerialisation — converting electronic demat holdings back into physical share certificates on client request.' }
+  ]
+};
+
+// ─── INIT ─────────────────────────────────────────────────
+function init() {
+  var saved = localStorage.getItem('dst-kb');
+  if (saved) { kb = saved; document.getElementById('kb-ta').value = kb; parseSOPs(); }
+  var savedStats = localStorage.getItem('dst-stats');
+  if (savedStats) { try { stats = JSON.parse(savedStats); } catch(e){} }
+  var savedComp = localStorage.getItem('dst-completions');
+  if (savedComp) { try { completions = JSON.parse(savedComp); } catch(e){} }
+  var savedHist = localStorage.getItem('dst-quiz-history');
+  if (savedHist) { try { quizHistory = JSON.parse(savedHist); } catch(e){} }
+  var savedName = localStorage.getItem('dst-user');
+  if (savedName) {
+    document.getElementById('uname-inp').value = savedName;
+    document.getElementById('hero-name').textContent = savedName;
+  }
+  updateStats();
+}
+
+document.getElementById('uname-inp').addEventListener('input', function() {
+  var n = this.value || 'Team Member';
+  document.getElementById('hero-name').textContent = n;
+  localStorage.setItem('dst-user', n);
+});
+
+function getUser() { return document.getElementById('uname-inp').value.trim() || 'Team Member'; }
+
+function saveStats() {
+  localStorage.setItem('dst-stats', JSON.stringify(stats));
+  updateStats();
+}
+
+function updateStats() {
+  document.getElementById('stat-quizzes').textContent = stats.quizzes;
+  document.getElementById('stat-score').textContent = stats.bestScore ? stats.bestScore + '%' : '—';
+  var doneCount = Object.keys(completions).filter(function(k) { return k.startsWith(getUser() + '-'); }).length;
+  document.getElementById('stat-completed').textContent = doneCount;
+  document.getElementById('stat-sops').textContent = sops.length;
+}
+
+// ─── NAVIGATION ───────────────────────────────────────────
+function nav(name) {
+  document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
+  document.querySelectorAll('.ntab').forEach(function(t) { t.classList.remove('active'); });
+  document.getElementById('screen-' + name).classList.add('active');
+  document.getElementById('ntab-' + name).classList.add('active');
+  if (name === 'sops') renderSops();
+  if (name === 'home') updateStats();
+}
+
+// ─── SOPs ─────────────────────────────────────────────────
+function parseSOPs() {
+  sops = [];
+  if (!kb.trim()) return;
+  var lines = kb.split('\n').filter(function(l) { return l.trim(); });
+  lines.forEach(function(line, i) {
+    var m = line.match(/TITLE:\s*(.+?)\s*\|\s*CONTENT:\s*(.+)/i);
+    if (m) {
+      var raw = m[2].trim();
+      var parts = raw.split(/Step \d+:/i).filter(function(s) { return s.trim(); }).map(function(s) { return s.trim(); });
+      sops.push({ id: 's' + i, title: m[1].trim(), content: raw, steps: parts.length > 1 ? parts : [raw], cat: inferCat(m[1]) });
+    }
+  });
+  if (!sops.length && kb.trim()) {
+    var chunks = kb.split(/\n{2,}/).filter(function(c) { return c.trim().length > 20; }).slice(0, 20);
+    chunks.forEach(function(c, i) {
+      var fl = c.split('\n')[0].trim();
+      sops.push({ id: 's' + i, title: fl.substring(0, 70) + (fl.length > 70 ? '...' : ''), content: c.trim(), steps: [c.trim()], cat: 'General' });
+    });
+  }
+  updateStats();
+}
+
+function inferCat(t) {
+  t = t.toLowerCase();
+  if (/kyc|onboard|account|ucc|ckyc/.test(t)) return 'KYC & Onboarding';
+  if (/billing|trade file|bhav|scrip|stt|stamp|contract note/.test(t)) return 'Billing';
+  if (/settlement|pay.in|pay.out|cuspa|auction|securities/.test(t)) return 'Settlement';
+  if (/reconcil|recon|eod|bod|soh|cod|sot/.test(t)) return 'Reconciliation';
+  if (/margin|risk|rms|limit|collateral|var|haircut/.test(t)) return 'Risk & Margin';
+  if (/dp ops|demat|pledge|freeze|depository/.test(t)) return 'DP Ops';
+  if (/escalat|complaint|customer/.test(t)) return 'Support & Escalation';
+  return 'General';
+}
+
+function renderSops() {
+  var cats = ['All'];
+  sops.forEach(function(s) { if (cats.indexOf(s.cat) === -1) cats.push(s.cat); });
+  var catWrap = document.getElementById('sop-cats-wrap');
+  catWrap.innerHTML = cats.map(function(c) {
+    return '<div class="scat' + (c === currentFilter ? ' active' : '') + '" onclick="filterCat(\'' + c + '\')">' + c + '</div>';
+  }).join('');
+  filterSOPs();
+}
+
+function filterCat(cat) {
+  currentFilter = cat;
+  renderSops();
+}
+
+function filterSOPs() {
+  var q = (document.getElementById('sop-search').value || '').toLowerCase();
+  var el = document.getElementById('sop-list-wrap');
+  if (!sops.length) {
+    el.innerHTML = '<div class="empty-state"><span>📋</span>No SOPs loaded yet.<br>Go to Admin and paste your team\'s processes.</div>';
+    return;
+  }
+  var filtered = sops.filter(function(s) {
+    var mc = currentFilter === 'All' || s.cat === currentFilter;
+    var mq = !q || s.title.toLowerCase().includes(q) || s.content.toLowerCase().includes(q);
+    return mc && mq;
+  });
+  if (!filtered.length) {
+    el.innerHTML = '<div class="empty-state"><span>🔍</span>No SOPs match your search.</div>';
+    return;
+  }
+  var user = getUser();
+  el.innerHTML = filtered.map(function(s) {
+    var done = completions[user + '-' + s.id];
+    return '<div class="sop-item" id="si-' + s.id + '">' +
+      '<div class="sop-item-head" onclick="toggleSop(\'' + s.id + '\')">' +
+        '<span class="sop-item-title">' + esc(s.title) + '</span>' +
+        (done ? '<span style="font-size:10px;color:var(--green);font-family:var(--mono);">✓ Done</span>' : '') +
+        '<span class="sop-cat-tag">' + s.cat + '</span>' +
+        '<span class="sop-chevron">▾</span>' +
+      '</div>' +
+      '<div class="sop-item-body">' +
+        s.steps.map(function(st, i) {
+          return '<div class="sop-step">' +
+            '<div class="sop-step-num">' + (s.steps.length > 1 ? (i + 1) : '•') + '</div>' +
+            '<div class="sop-step-text">' + esc(st) + '</div>' +
+          '</div>';
+        }).join('') +
+        (done
+          ? '<div class="complete-badge">✓ Completed</div>'
+          : '<button class="complete-btn" onclick="markDone(event,\'' + s.id + '\')">✓ Mark as completed</button>'
+        ) +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function toggleSop(id) {
+  var el = document.getElementById('si-' + id);
+  if (el) el.classList.toggle('open');
+}
+
+function markDone(e, id) {
+  e.stopPropagation();
+  var user = getUser();
+  completions[user + '-' + id] = new Date().toLocaleDateString();
+  localStorage.setItem('dst-completions', JSON.stringify(completions));
+  updateStats();
+  filterSOPs();
+  var el = document.getElementById('si-' + id);
+  if (el) el.classList.add('open');
+}
+
+// ─── QUIZ ─────────────────────────────────────────────────
+function setTopic(btn, topic) {
+  quizTopic = topic;
+  document.querySelectorAll('.qopt-btn').forEach(function(b) { b.classList.remove('sel'); });
+  btn.classList.add('sel');
+}
+
+function getQuestionsForTopic(topic) {
+  if (topic === 'all') {
+    var all = [];
+    Object.keys(ALL_QUESTIONS).forEach(function(k) { all = all.concat(ALL_QUESTIONS[k]); });
+    return shuffle(all).slice(0, 10);
+  }
+  return shuffle(ALL_QUESTIONS[topic] || ALL_QUESTIONS.settlement).slice(0, 7);
+}
+
+function shuffle(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+function startQuiz() {
+  qSet = getQuestionsForTopic(quizTopic);
+  qAnswered = 0; qCorrect = 0;
+  document.getElementById('quiz-intro-panel').style.display = 'none';
+  document.getElementById('quiz-active-panel').style.display = 'block';
+  document.getElementById('quiz-result-panel').style.display = 'none';
+  document.getElementById('quiz-result-panel').innerHTML = '';
+  var topicLabels = { all: 'All topics', settlement: 'Settlement & Pay-in/out', billing: 'Billing & Trade Files', kyc: 'KYC & Onboarding', reconciliation: 'Reconciliation', margin: 'Margins & Risk', dp: 'DP Operations' };
+  document.getElementById('quiz-topic-label').textContent = topicLabels[quizTopic] || quizTopic;
+  renderQuizQuestions();
+  updateQuizUI();
+}
+
+function renderQuizQuestions() {
+  var el = document.getElementById('quiz-questions-wrap');
+  el.innerHTML = qSet.map(function(q, qi) {
+    return '<div class="qcard" id="qcard-' + qi + '">' +
+      '<div class="q-num">Question ' + (qi + 1) + ' of ' + qSet.length + '</div>' +
+      '<div class="q-text">' + esc(q.q) + '</div>' +
+      '<div class="q-opts">' +
+        q.opts.map(function(opt, oi) {
+          return '<div class="q-opt" id="qopt-' + qi + '-' + oi + '" onclick="answerQ(' + qi + ',' + oi + ',' + q.ans + ')">' +
+            '<span class="opt-letter">' + ['A','B','C','D'][oi] + '</span>' +
+            '<span>' + esc(opt) + '</span>' +
+          '</div>';
+        }).join('') +
+      '</div>' +
+      '<div class="q-explanation" id="qexp-' + qi + '">' + esc(q.exp || '') + '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function answerQ(qi, chosen, correct) {
+  var opts = document.querySelectorAll('#qcard-' + qi + ' .q-opt');
+  opts.forEach(function(o) { o.classList.add('disabled'); o.onclick = null; });
+  opts[correct].classList.add('correct');
+  if (chosen !== correct) opts[chosen].classList.add('wrong');
+  var expEl = document.getElementById('qexp-' + qi);
+  if (expEl) expEl.classList.add('show');
+  qAnswered++;
+  if (chosen === correct) qCorrect++;
+  updateQuizUI();
+  if (qAnswered === qSet.length) {
+    setTimeout(showQuizResult, 800);
+  }
+}
+
+function updateQuizUI() {
+  var pct = qSet.length ? Math.round((qAnswered / qSet.length) * 100) : 0;
+  document.getElementById('quiz-progress-fill').style.width = pct + '%';
+  document.getElementById('quiz-counter').textContent = qAnswered + ' / ' + qSet.length;
+  document.getElementById('quiz-score-live').textContent = '✓ ' + qCorrect;
+}
+
+function showQuizResult() {
+  var pct = Math.round((qCorrect / qSet.length) * 100);
+  var msg = pct >= 80 ? '🏆 Excellent — strong understanding of DST operations!' : pct >= 60 ? '👍 Good effort — review the areas you missed.' : '📚 Keep studying — revisit the SOPs and try again.';
+  var col = pct >= 80 ? 'var(--green)' : pct >= 60 ? 'var(--gold)' : 'var(--red)';
+  var rp = document.getElementById('quiz-result-panel');
+  rp.style.display = 'block';
+  rp.innerHTML = '<div class="quiz-score">' +
+    '<div class="score-big" style="color:' + col + '">' + pct + '%</div>' +
+    '<div class="score-sub">Final score — ' + getUser() + '</div>' +
+    '<div class="score-msg">' + msg + '</div>' +
+    '<div class="score-breakdown">' +
+      '<div class="score-stat"><div class="n" style="color:var(--green)">' + qCorrect + '</div><div class="l">Correct</div></div>' +
+      '<div class="score-stat"><div class="n" style="color:var(--red)">' + (qSet.length - qCorrect) + '</div><div class="l">Incorrect</div></div>' +
+      '<div class="score-stat"><div class="n">' + qSet.length + '</div><div class="l">Total</div></div>' +
+    '</div>' +
+    '<button class="btn-retry" onclick="resetQuiz()">Try another quiz</button>' +
+  '</div>';
+  stats.quizzes++;
+  if (pct > stats.bestScore) stats.bestScore = pct;
+  var entry = { user: getUser(), topic: quizTopic, score: pct, correct: qCorrect, total: qSet.length, date: new Date().toLocaleDateString() };
+  quizHistory.unshift(entry);
+  if (quizHistory.length > 20) quizHistory = quizHistory.slice(0, 20);
+  localStorage.setItem('dst-quiz-history', JSON.stringify(quizHistory));
+  saveStats();
+}
+
+function resetQuiz() {
+  document.getElementById('quiz-intro-panel').style.display = 'block';
+  document.getElementById('quiz-active-panel').style.display = 'none';
+  renderQuizHistory();
+}
+
+function renderQuizHistory() {
+  var el = document.getElementById('quiz-history-panel');
+  if (!quizHistory.length) { el.innerHTML = ''; return; }
+  el.innerHTML = '<div class="section-label" style="margin-top:16px;">Recent scores</div>' +
+    '<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;">' +
+    quizHistory.slice(0, 4).map(function(h) {
+      var col = h.score >= 80 ? 'var(--green)' : h.score >= 60 ? 'var(--gold)' : 'var(--red)';
+      return '<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;">' +
+        '<div style="font-size:22px;font-weight:700;font-family:var(--mono);color:' + col + '">' + h.score + '%</div>' +
+        '<div style="font-size:11px;color:var(--muted);margin-top:3px;">' + h.topic + '</div>' +
+        '<div style="font-size:10px;color:var(--muted);font-family:var(--mono);margin-top:2px;">' + h.date + '</div>' +
+      '</div>';
+    }).join('') +
+    '</div>';
+}
+
+// ─── ADMIN / KB ───────────────────────────────────────────
+function saveKB() {
+  kb = document.getElementById('kb-ta').value.trim();
+  parseSOPs();
+  localStorage.setItem('dst-kb', kb);
+  showNotice('Saved — ' + sops.length + ' SOP(s) loaded.', 'ok');
+  updateStats();
+}
+
+function loadSample() {
+  document.getElementById('kb-ta').value =
+    'TITLE: New Hire Onboarding | CONTENT: Step 1: Complete all HR paperwork and sign contracts on Day 1. Step 2: Collect your laptop from IT and get accounts set up. Step 3: Join team Slack channels including #general and your department channel. Step 4: Complete security awareness training within first week. Step 5: Shadow a senior team member for the first two weeks.\n\n' +
+    'TITLE: Escalation Process | CONTENT: Step 1: Try to resolve the issue within 24 hours using available resources. Step 2: If unresolved, raise it in the daily standup and tag your team lead. Step 3: For urgent issues post in #escalations with a clear summary. Step 4: Team lead decides if it needs to go to management. Step 5: Always update the affected person within 1 hour of escalating.\n\n' +
+    'TITLE: Customer Complaint Handling | CONTENT: Step 1: Acknowledge the complaint within 2 hours. Step 2: Apologise and validate the customer experience. Step 3: Investigate root cause using CRM log and ticket history. Step 4: Offer a resolution within 24 hours. Step 5: Follow up after resolution to confirm customer is satisfied.\n\n' +
+    'TITLE: Securities Pay-in Process | CONTENT: Step 1: Download SOH, COD, SOT, ACA files from depository at BOD. Step 2: Upload files into TechExcel back office system. Step 3: Compute net sell obligations client-wise and ISIN-wise using trade files. Step 4: Verify available holdings match sell obligations. Step 5: Initiate pay-in instruction to clearing corporation before cut-off. Step 6: Confirm successful debit and report shortages to exchange before deadline.\n\n' +
+    'TITLE: Post-Market Billing Process | CONTENT: Step 1: Import Scrip file first to map all active ISINs. Step 2: Import Trade file segment-wise to capture all executed trades. Step 3: Import Bhav Copy for ISIN-wise official closing prices. Step 4: Close priority billing — settlement ops can now begin. Step 5: Import Settlement Master, Stamp Duty, STT, Obligation file. Step 6: Import Margin and VAR/Haircut files. Step 7: Initiate bill processing — contract notes generated automatically.\n\n' +
+    'TITLE: EOD Reconciliation | CONTENT: Step 1: Collect final trade, fund, and DP movement files from exchanges, CC, and banks. Step 2: Reconcile BO system data with exchange and CC files for trades, margins, funds, and securities. Step 3: Validate all breaks and ensure corrections are posted before system freeze. Step 4: Confirm all EOD processes — billing, ledger updates, margin posting, DP uploads — are complete.';
+  saveKB();
+}
+
+function clearKB() {
+  if (!confirm('Clear the entire knowledge base? This cannot be undone.')) return;
+  document.getElementById('kb-ta').value = '';
+  kb = ''; sops = [];
+  localStorage.removeItem('dst-kb');
+  showNotice('Knowledge base cleared.', 'ok');
+  updateStats();
+}
+
+function showNotice(msg, type) {
+  var el = document.getElementById('admin-notice');
+  el.textContent = msg;
+  el.className = 'admin-notice ' + type;
+  el.style.display = 'block';
+  setTimeout(function() { el.style.display = 'none'; }, 4000);
+}
+
+// ─── EXPORT TOOL ─────────────────────────────────────────
+function exportTool() {
+  var html = document.documentElement.outerHTML;
+  var kb64 = encodeURIComponent(kb);
+  var inject = '<script>var INJECTED_KB="' + kb64 + '";<\/script>';
+  html = html.replace('</head>', inject + '</head>');
+  var blob = new Blob([html], { type: 'text/html' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'dreamstreet-academy.html';
+  a.click();
+}
+
+function esc(s) {
+  return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ─── BOOT ─────────────────────────────────────────────────
+window.onload = function() {
+  init();
+  if (typeof INJECTED_KB !== 'undefined' && INJECTED_KB) {
+    kb = decodeURIComponent(INJECTED_KB);
+    document.getElementById('kb-ta').value = kb;
+    parseSOPs();
+  }
+  renderQuizHistory();
+};
+</script>
+</body>
+</html>
